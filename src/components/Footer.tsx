@@ -32,11 +32,16 @@ export const Footer: React.FC<FooterProps> = ({ onOpenLegal }) => {
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 pb-8 border-b border-slate-800">
             <div>
               <div className="flex items-center gap-3">
-                <img
-                  src="/images/livegood-logo-light.png"
-                  alt="LiveGood"
-                  className="h-7 sm:h-8 w-auto object-contain"
-                />
+                <picture>
+                  <source srcSet="/images/livegood-logo-light.webp" type="image/webp" />
+                  <img
+                    src="/images/livegood-logo-light.png"
+                    alt="LiveGood"
+                    className="h-7 sm:h-8 w-auto object-contain"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
                 <span className="text-xs font-semibold text-slate-300 pl-3 border-l border-slate-800">
                   Afiliado Independiente Oficial: {AFFILIATE_CONFIG.name}
                 </span>

@@ -207,13 +207,20 @@ export const AboveTheFoldHero: React.FC<AboveTheFoldHeroProps> = ({
                   onClick={() => setIsPlayingVideo(true)}
                   className="w-full h-full relative cursor-pointer group/media bg-gradient-to-tr from-slate-950 via-slate-900 to-[#072418] flex items-center justify-center"
                 >
-                  {/* Background Showcase Product Image */}
-                  <img
-                    src="/images/super-reds.png"
-                    alt="LiveGood Productos Premium"
-                    className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover/media:scale-105 transition-transform duration-700"
-                    loading="lazy"
-                  />
+                  {/* Background Showcase Product Image — LCP optimizado */}
+                  <picture>
+                    <source srcSet="/images/super-reds-mobile.avif" type="image/avif" media="(max-width: 640px)" />
+                    <source srcSet="/images/super-reds.avif" type="image/avif" />
+                    <source srcSet="/images/super-reds-mobile.webp" type="image/webp" media="(max-width: 640px)" />
+                    <source srcSet="/images/super-reds.webp" type="image/webp" />
+                    <img
+                      src="/images/super-reds.png"
+                      alt="LiveGood Productos Premium"
+                      className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover/media:scale-105 transition-transform duration-700"
+                      fetchPriority="high"
+                      decoding="async"
+                    />
+                  </picture>
                   <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/50"></div>
 
                   {/* Play Button & Call to Action Overlay */}
@@ -236,12 +243,16 @@ export const AboveTheFoldHero: React.FC<AboveTheFoldHeroProps> = ({
             <div className="p-3.5 sm:p-4 bg-slate-950 flex items-center justify-between gap-3 border-t border-slate-800">
               <div className="flex items-center gap-3">
                 <div className="relative w-11 h-11 rounded-full overflow-hidden ring-2 ring-emerald-500/40 flex-shrink-0">
-                  <img
-                    src="/images/johnny.png"
-                    alt="Johnny - Asesor LiveGood"
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
+                  <picture>
+                    <source srcSet="/images/johnny.webp" type="image/webp" />
+                    <img
+                      src="/images/johnny.png"
+                      alt="Johnny - Asesor LiveGood"
+                      className="w-full h-full object-cover"
+                      loading="eager"
+                      fetchPriority="low"
+                    />
+                  </picture>
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">

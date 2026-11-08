@@ -45,11 +45,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLegal }) => {
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             title="LiveGood - Inicio"
           >
-            <img
-              src="/images/livegood-logo-light.png"
-              alt="LiveGood"
-              className="h-7 sm:h-9 w-auto object-contain group-hover:opacity-90 transition-opacity"
-            />
+            <picture>
+              <source srcSet="/images/livegood-logo-light.webp" type="image/webp" />
+              <img
+                src="/images/livegood-logo-light.png"
+                alt="LiveGood"
+                className="h-7 sm:h-9 w-auto object-contain group-hover:opacity-90 transition-opacity"
+                fetchPriority="low"
+                decoding="async"
+              />
+            </picture>
             <span className="hidden sm:inline-block ml-3 pl-3 border-l border-emerald-800 text-[11px] font-bold text-emerald-400">
               Johnny · Asesor Oficial
             </span>
