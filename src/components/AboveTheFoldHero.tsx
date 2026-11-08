@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useCallback } from 'react';
 import { 
   CheckCircle2, 
   ArrowRight, 
@@ -10,6 +10,14 @@ import {
 import { AFFILIATE_CONFIG, getWhatsAppUrl } from '../constants/links';
 import { trackAffiliateClick, trackCatalogClick, trackWhatsAppClick } from '../utils/analytics';
 
+// YouTube Facade — IDs y URLs centralizadas
+const YT_ID = AFFILIATE_CONFIG.vslYoutubeId;
+// Thumbnail WebP nativo de YouTube (maxres → hqdefault como fallback)
+const YT_THUMB_WEBP = `https://i.ytimg.com/vi_webp/${YT_ID}/maxresdefault.webp`;
+const YT_THUMB_JPG  = `https://i.ytimg.com/vi/${YT_ID}/maxresdefault.jpg`;
+// URL del iframe con autoplay activado (sólo se inyecta tras el click)
+const YT_EMBED_URL  = `https://www.youtube-nocookie.com/embed/${YT_ID}?autoplay=1&rel=0&playsinline=1`;
+
 interface AboveTheFoldHeroProps {
   onContactJohnny?: () => void;
   onOpenConditions?: () => void;
@@ -19,7 +27,12 @@ export const AboveTheFoldHero: React.FC<AboveTheFoldHeroProps> = ({
   onContactJohnny,
   onOpenConditions 
 }) => {
+  // Facade state: false = muestra thumbnail, true = inyecta iframe con autoplay
   const [isPlayingVideo, setIsPlayingVideo] = useState(false);
+
+  const handlePlayVideo = useCallback(() => {
+    setIsPlayingVideo(true);
+  }, []);
 
   const handleCtaClick = () => {
     trackAffiliateClick('above_the_fold', AFFILIATE_CONFIG.tourUrl);
@@ -192,41 +205,51 @@ export const AboveTheFoldHero: React.FC<AboveTheFoldHeroProps> = ({
               <span className="text-[11px] text-slate-400 font-medium">5 Minutos</span>
             </div>
 
-            {/* Video Player Container (16:9 Aspect Ratio) */}
+            {/* Video Player Container (16:9 Aspect Ratio) — YouTube Facade Pattern */}
             <div className="relative aspect-video bg-black overflow-hidden">
               {isPlayingVideo ? (
+                /* ── PASO 2: iframe inyectado dinámicamente al hacer click ── */
                 <iframe
-                  src={`https://www.youtube-nocookie.com/embed/${AFFILIATE_CONFIG.vslYoutubeId}?autoplay=1&rel=0`}
+                  src={YT_EMBED_URL}
                   title="Presentación Oficial LiveGood"
-                  className="w-full h-full border-0"
+                  className="absolute inset-0 w-full h-full border-0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   allowFullScreen
-                ></iframe>
+                />
               ) : (
-                <div 
-                  onClick={() => setIsPlayingVideo(true)}
-                  className="w-full h-full relative cursor-pointer group/media bg-gradient-to-tr from-slate-950 via-slate-900 to-[#072418] flex items-center justify-center"
+                /* ── PASO 1: Facade — thumbnail + botón de play (sin cargar YouTube) ── */
+                <div
+                  role="button"
+                  aria-label="Reproducir video de presentación de LiveGood"
+                  tabIndex={0}
+                  onClick={handlePlayVideo}
+                  onKeyDown={(e) => e.key === 'Enter' && handlePlayVideo()}
+                  className="absolute inset-0 w-full h-full cursor-pointer group/media flex items-center justify-center bg-black"
                 >
-                  {/* Background Showcase Product Image — LCP optimizado */}
+                  {/* Thumbnail WebP del video — carga con máxima prioridad */}
                   <picture>
-                    <source srcSet="/images/super-reds-mobile.avif" type="image/avif" media="(max-width: 640px)" />
-                    <source srcSet="/images/super-reds.avif" type="image/avif" />
-                    <source srcSet="/images/super-reds-mobile.webp" type="image/webp" media="(max-width: 640px)" />
-                    <source srcSet="/images/super-reds.webp" type="image/webp" />
+                    <source srcSet={YT_THUMB_WEBP} type="image/webp" />
                     <img
-                      src="/images/super-reds.png"
-                      alt="LiveGood Productos Premium"
-                      className="absolute inset-0 w-full h-full object-cover opacity-35 group-hover/media:scale-105 transition-transform duration-700"
+                      src={YT_THUMB_JPG}
+                      alt="Vista previa del video — Presentación oficial LiveGood"
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover/media:scale-105"
                       fetchPriority="high"
                       decoding="async"
+                      width="1280"
+                      height="720"
                     />
                   </picture>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-black/50"></div>
 
-                  {/* Play Button & Call to Action Overlay */}
-                  <div className="relative z-10 flex flex-col items-center text-center px-4">
-                    <div className="w-16 h-16 sm:w-18 sm:h-18 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-[0_0_35px_rgba(16,185,129,0.8)] group-hover/media:scale-110 group-hover/media:bg-emerald-400 transition-all duration-300">
-                      <Play className="w-7 h-7 sm:w-8 sm:h-8 fill-white translate-x-0.5" />
+                  {/* Overlay oscuro para contraste del botón de play */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/45 group-hover/media:from-black/70 transition-all duration-300" />
+
+                  {/* Botón de Play central */}
+                  <div className="relative z-10 flex flex-col items-center text-center px-4 select-none">
+                    <div
+                      className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-[0_0_40px_rgba(16,185,129,0.85)] group-hover/media:scale-110 group-hover/media:bg-emerald-400 group-hover/media:shadow-[0_0_55px_rgba(16,185,129,1)] transition-all duration-300"
+                      aria-hidden="true"
+                    >
+                      <Play className="w-7 h-7 sm:w-9 sm:h-9 fill-white translate-x-0.5" />
                     </div>
                     <span className="mt-3 text-white font-extrabold text-sm sm:text-base drop-shadow-md">
                       Ver Video de Presentación

@@ -26,8 +26,12 @@
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&display=swap" rel="stylesheet"></noscript>
 
-    <!-- LCP Image Preload: Critical for PageSpeed -->
-    <link rel="preload" as="image" href="/images/super-reds.webp" type="image/webp" fetchpriority="high" />
+    <!-- YouTube: preconnect anticipado (no descarga nada hasta el click del usuario) -->
+    <link rel="preconnect" href="https://www.youtube-nocookie.com">
+    <link rel="preconnect" href="https://i.ytimg.com">
+
+    <!-- LCP Image Preload: thumbnail WebP del video (carga inmediata, máxima prioridad) -->
+    <link rel="preload" as="image" href="https://i.ytimg.com/vi_webp/BAvm8HzUQpk/maxresdefault.webp" type="image/webp" fetchpriority="high" />
 
     <!-- Meta Pixel Code -->
     <script>
